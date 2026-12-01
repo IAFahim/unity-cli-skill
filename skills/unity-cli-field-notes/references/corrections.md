@@ -18,7 +18,7 @@ Compared against the Unity plugin `0.1.6-beta` skill `unity-cli` while running U
 - `unity connect` (no such command), `unity pipeline list`, bare `eval` / `editor_play`.
 - Waiting on `package add --wait` to confirm success instead of checking the manifest.
 - Polling `recompile_status` alone: on failure it still starts with `completed`, and a quiet Editor reports `idle`, which the first `wait-ready.sh` did not accept, so it hung until timeout.
-- `script eval --file` and `capture game_view --output-path`: the real flags are `script eval_file --file` and `capture game_view --save_path` (inside the project root).
+- `script eval --file` and `capture game_view --output-path`: with pipeline 0.10.0-exp.1 the real flags were `script eval_file --file` and `capture game_view --save_path` (inside the project root). Pipeline 1.0.0 removed `script eval_file`; there `script eval --file` is the form (SKILL.md section 7, `headless-editor-driving.md`).
 - Setting a new default in a component's source and expecting already-added components to pick it up.
 
 ## Open questions (not verified here)

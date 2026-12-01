@@ -2,7 +2,7 @@
 
 Why this file exists: the owner wants every tool to have one stated job, every system built as separate layers that can be tested alone and
 previewed by reading, and nothing that only adds ceremony. Read it before adding a library, a project or a layer. Every project's
-`AGENTS.md` carries its own layer table in the shape of section 3 (rule 18).
+`AGENTS.md` carries its own layer table in the shape of section 3 (owner rule 19 in SKILL.md).
 
 ## 1. The libraries and what each one owns
 

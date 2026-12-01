@@ -15,6 +15,10 @@ When you solve a Unity problem, hit a gotcha, or find a note here wrong or missi
 
 Never write secrets, tokens, private repo names, customer code or personal paths. The repo is public. Write the general fact, not your project.
 
+## Layout and packaging
+
+The repo is one Claude Code plugin and its own marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`). Each skill is `skills/<name>/SKILL.md` with its files beside it: `skills/unity-cli-field-notes/`, `skills/unity-dots/`. Keep paths inside a skill relative to that skill's folder, and name another skill by its name plus `../<name>/SKILL.md`. The manifests set no `version`, so an update takes users to the newest commit; a `version` would pin them until someone changes it. After moving or adding a skill or touching a manifest, run `claude plugin validate .` and expect only the missing-`version` warning.
+
 ## You are stuck: ask
 
 If two honest attempts failed and the answer isn't here, open a question rather than guessing a third time:

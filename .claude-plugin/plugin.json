@@ -1,0 +1,11 @@
+{
+  "name": "unity-cli-skill",
+  "description": "Field-tested rules for AI agents driving Unity from a terminal (batch mode, headless tests, false greens, ECS/baking facts, the official unity CLI) plus strict DOTS/ECS work through unity-cli exec.",
+  "author": {
+    "name": "IAFahim",
+    "url": "https://github.com/IAFahim"
+  },
+  "homepage": "https://github.com/IAFahim/unity-cli-skill",
+  "repository": "https://github.com/IAFahim/unity-cli-skill",
+  "keywords": ["unity", "unity-cli", "batchmode", "ecs", "dots", "burst", "entities"]
+}

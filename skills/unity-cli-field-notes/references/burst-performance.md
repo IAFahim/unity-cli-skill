@@ -1,6 +1,6 @@
 # Burst / ECS performance: recipes, wins, dead ends
 
-Verified on Unity 7000.0.0a16, Entities 6.7.0, Burst 1.8.25, Ryzen 5 8500G (6C/12T, DDR5), 11 job workers. Numbers are medians of 5 fresh editor processes unless marked.
+Verified on Unity 7000.0.0a16, Ryzen 5 8500G (6C/12T, DDR5), 11 job workers. This header used to name Entities 6.7.0 and Burst 1.8.25, but 7000.0.0a16 overrides older manifest pins with its built-in Entities 7.0.0 and Burst 2.0.0 (`windows-and-ci.md`, `deterministic-simd-state-engines.md` section 13), which later entries here name; entries that say Entities 6.7 keep the version their author recorded. Numbers are medians of 5 fresh editor processes unless marked.
 
 ## Measuring honestly
 

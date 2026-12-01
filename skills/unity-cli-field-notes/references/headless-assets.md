@@ -46,12 +46,12 @@ Result: exit 0, 0 compile errors, `A.asset`, `B.asset`, `Probe.unity` and their 
 ```bash
 unity --no-banner pipeline install --project-path D:/abs/scratch
 "<Editor>/Unity.exe" -batchmode -nographics -projectPath D:/abs/scratch -logFile D:/abs/resident.log &
-unity --no-banner list --project-path D:/abs/scratch
+unity --no-banner status --json --project-path D:/abs/scratch
 unity --no-banner command eval 'var so = UnityEngine.ScriptableObject.CreateInstance<ProbeData>(); so.count = 9; UnityEditor.AssetDatabase.CreateAsset(so, "Assets/Generated/C.asset"); UnityEditor.AssetDatabase.SaveAssets(); return UnityEditor.AssetDatabase.AssetPathToGUID("Assets/Generated/C.asset");' --project-path D:/abs/scratch
 unity --no-banner command eval 'var s = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects, UnityEditor.SceneManagement.NewSceneMode.Single); new UnityEngine.GameObject("ProbeC"); UnityEditor.SceneManagement.EditorSceneManager.SaveScene(s, "Assets/Generated/C.unity"); return s.path;' --project-path D:/abs/scratch
 ```
 
-- No `-quit`, or the Editor exits after import. `pipeline install` adds `com.unity.pipeline` (0.10.0-exp.1) to `Packages/manifest.json` and exits 0; run it before the first open. A script that rewrites `manifest.json` (such as `eng/test-com-tl-unity.sh`) drops it: install again or add the dependency there.
-- `unity list --project-path` answered about 20 s after launch on a warm project. `eval` returned `{"success":true,"result":...}` for the unity version (`7000.0.0a16`), the new asset's GUID and the scene path; both files existed afterwards, and project types (`ProbeData`) resolve by name.
+- No `-quit`, or the Editor exits after import. `pipeline install` adds `com.unity.pipeline` (0.10.0-exp.1 when this was recorded; 1.0.0 in `headless-editor-driving.md`) to `Packages/manifest.json` and exits 0; run it before the first open. A script that rewrites `manifest.json` (such as `eng/test-com-tl-unity.sh`) drops it: install again or add the dependency there.
+- The CLI this was recorded with answered `unity list --project-path` about 20 s after launch on a warm project. CLI 1.1.0 has no `unity list` (`unknown command 'list'`): wait for `state: ready` from `unity status --json` (SKILL.md section 7); its `status` also takes `--project-path` and `--until-ready --timeout <s>`. `eval` returned `{"success":true,"result":...}` for the unity version (`7000.0.0a16`), the new asset's GUID and the scene path; both files existed afterwards, and project types (`ProbeData`) resolve by name.
 - Stop the Editor by killing the process you started (`unity close <project>` reported `Closed false, method none` for a batch Editor, and `unity close` takes the project as an argument, not `--project-path`). Check no `Unity.exe` with your project path remains.
 - Use A for repeatable generation in a script; use B when many small steps need each result read back.

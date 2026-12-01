@@ -1,0 +1,14 @@
+{
+  "name": "unity-cli-skill",
+  "description": "Agent skills for working on Unity projects from a terminal.",
+  "owner": {
+    "name": "IAFahim",
+    "url": "https://github.com/IAFahim"
+  },
+  "plugins": [
+    {
+      "name": "unity-cli-skill",
+      "source": "./"
+    }
+  ]
+}

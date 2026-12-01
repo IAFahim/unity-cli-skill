@@ -6,7 +6,7 @@ How to rehearse what a person clicks, without a window, and the traps found doin
 
 - Launch `Unity -batchmode -force-vulkan -projectPath <p> -logFile <log>` under the Unity lock (no `-quit`), with `com.unity.pipeline` in the manifest (`unity pipeline install --project-path <p>`). Graphics (no `-nographics`) is needed for offscreen previews (`PreviewRenderUtility`), which then render on Vulkan.
 - Run C# with `unity command --project-path <p> --result-only --timeout 300 script eval --file probe.cs` (pipeline 1.0.0; the older `script eval_file` is gone). `using` lines are allowed at the top of the file; extension methods (`SetSourcePlayable`, `SetTime`) need their namespace imported. `--internals true` does not open a package's `internal` types (CS0122): use reflection.
-- Recompile after editing a `file:` package: `script recompile`, then poll `script recompile_status` until `completed`/`up_to_date`.
+- Recompile after editing a `file:` package: `script recompile`, then poll `script recompile_status` until `completed`/`up_to_date` with no errors. A failed compile also starts with `completed` (`corrections.md` row 6), so check `console status` for `compilationFailed` too, as `scripts/wait-ready.sh` does.
 - Stop it with an eval of `EditorApplication.delayCall += () => EditorApplication.Exit(0);`, then check the pid is gone.
 
 ## Clicks without a mouse
