@@ -24,3 +24,17 @@ Verified on Linux (Arch, Hyprland desktop left untouched), Unity 7000.0.0a21, En
 
 - Crop each capture to the panel that matters before you draw on it. A full 1920x1080 capture shown at page width makes Editor text unreadable.
 - ImageMagick is enough. Draw boxes with `-draw "roundrectangle ..."`. Make labels with `label:` plus `-border`, then `-composite` them at a computed `-geometry`.
+
+## Recipe moved from SKILL.md (Linux, Xvfb)
+
+- **Real Editor screenshots on Linux without touching the person's desktop (verified 7000.0.0a20, Mesa OpenGL 4.5 in Xvfb):**
+  - Run `Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &`, then `env -u WAYLAND_DISPLAY DISPLAY=:99 XDG_SESSION_TYPE=x11 <Editor>/Unity -projectPath <scratch> -logFile <log> -yourFlag`. An `[InitializeOnLoad]` harness reads the flag and does the steps.
+  - Before the GUI run, fix these in batch through Unity:
+    - Active Input Handling 0 shows an "Enable and Restart" dialog. Set `new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings")).FindProperty("activeInputHandler").intValue = 1`.
+    - A project with no render pipeline shows "Your project has no render pipeline" instead of the Game view. Create `UniversalRenderPipelineAsset.Create(ScriptableObject.CreateInstance<UniversalRendererData>())` (both as assets), then set `GraphicsSettings.defaultRenderPipeline` and `QualitySettings.renderPipeline` for each quality level.
+  - With no window manager, `EditorGUIUtility.SetMainWindowPosition` does not resize the main window: it stayed 941 px wide at x 960. `xdotool search --onlyvisible --name '.*'` lists the windows; `xdotool windowmove <id> 0 0 windowsize <id> 1920 1080` resizes it.
+  - The Editor restores floating windows from the last session. A UI Builder whose UXML was deleted showed a runtime panel instead, so close stale `Builder` windows when the harness starts.
+  - Capture with `import -window root -display :99 out.png`. Drive the Editor with real input: `xdotool mousemove X Y click 1`, `key a` (Timeline: frame all), `click 5` (scroll). `GenericMenu` dropdowns open as real popups you can capture.
+  - Let the harness pause at marker files (wait until `go-<step>` exists) so you can look, click and capture between steps. Watch the log for each pause and for silence.
+  - Do not run `pkill -f 'Xvfb :99'` from a tool shell: its own command line contains the pattern, so it kills itself. Kill by PID, or anchor the pattern with `^`.
+  - Guide screenshots (Xvfb without root, a file-polled harness, Timeline zoom, menus, floating windows, the crash dialog on `File/Exit`): `references/editor-screenshots-xvfb.md`.
