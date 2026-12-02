@@ -104,6 +104,12 @@ Write each theorem as a property test (T1 shuffle/idempotence/merge, T2 worker s
 | tl generated kind job at 1M rows | - | 8.28-8.45 ms, alone over the 8.3 ms (25 % of 30 Hz) gate |
 | random atomic send | 1.6 ns | 0.7 ns wall; one hot target 10.4 ns serial |
 | v3 frame, 1M records, every entity ticking | 4.2 ms | not built yet |
+| weave param resolve, 1M x 4 params, 4 workers, every chunk changed (gate 0.5 ms) | 0.5 ms | fractional rules 3.2 ms; whole-number rules 2.9 ms, then 0.71 ms after sv#141 (floor 0.32 ms, CI box Ryzen 5 8500G) |
+
+Weave resolve (2026-12-03):
+- I first called G3 "memory-bound, infeasible". The floor job proved the opposite: the cost was a 64-bit division by 1e6 per value, which Burst cannot vectorise.
+- An exact whole-unit int32 path (used when the chunk's min/max lane range rules out overflow) plus row-major writes made it 4 times faster.
+- Mutation-test each new fast path. A random-value test almost never reached the int32 path, and a looser overflow bound survived until int-boundary chunks were added.
 
 Lesson: every projection was off by 30-50 % in one direction or the other; plans must carry kill rules (revert or downgrade, never tune more than a day) and agents must measure a touch job (memory floor) before believing a projection.
 
