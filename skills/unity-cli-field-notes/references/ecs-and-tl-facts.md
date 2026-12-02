@@ -15,6 +15,8 @@ Moved verbatim from SKILL.md section 5. Search this file for the API or symptom 
 
 ## Statics, generators, jobs and Tl
 - **A job field that holds a raw pointer inside a struct** (for example a rows view with a header pointer) fails at schedule with "... uses unsafe Pointers which is not allowed". Mark the field `[NativeDisableUnsafePtrRestriction]`, in generated job structs too (verified 7000.0.0a23).
+- **`SystemAPI` in a `static` helper of an `ISystem` is CS0120** on generated names: "An object reference is required for the non-static field ... `HudItemsSystem.__query_663100973_3`" and "`...__TypeHandle`". The source generator stores the query and type handles as instance fields, so a helper that calls `SystemAPI.Query`/`GetComponentRW` must be an instance method that takes `ref SystemState state` (drop `static`). Verified 7000.0.0a23, tl.unity.ui Hud sample.
+- **Asmdef references are not transitive.** An editor assembly that uses a type from `Tl.Unity` must list `Tl.Unity` itself, even when it already references an assembly that references it (CS0246 `KindIndex` otherwise). A file that declares an `unsafe` class or member also needs `"allowUnsafeCode": true` in its own asmdef (verified 7000.0.0a23, sv#138).
 - **A test that builds a generated `IJobChunk` by hand** breaks when the generator adds a handle field. Each unassigned handle throws "... has not been assigned or constructed" when the job is scheduled. Create, `Update` and assign the new handle in the harness, or build the job through the generated `Create`/`Prepare`.
 - **Tl library params are numbered by ordinal name, not by declaration order.** Map ids with `KindIndex.ParamOf(name)` in tests and hosts. Never hard-code 0, 1, 2.
 
