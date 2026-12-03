@@ -38,3 +38,11 @@ Verified on Linux (Arch, Hyprland desktop left untouched), Unity 7000.0.0a21, En
   - Let the harness pause at marker files (wait until `go-<step>` exists) so you can look, click and capture between steps. Watch the log for each pause and for silence.
   - Do not run `pkill -f 'Xvfb :99'` from a tool shell: its own command line contains the pattern, so it kills itself. Kill by PID, or anchor the pattern with `^`.
   - Guide screenshots (Xvfb without root, a file-polled harness, Timeline zoom, menus, floating windows, the crash dialog on `File/Exit`): `references/editor-screenshots-xvfb.md`.
+
+## Entities, logs and quitting under Xvfb (verified 7000.0.0a22, 2026-12-03, IAFahim/studio)
+
+- **Xvfb's Mesa software OpenGL drew no Entities Graphics entities in Play mode.** In edit mode the closed SubScene's Leader capsule drew in both the Scene and the Game view. In Play mode the same scene drew the ground, the UI Toolkit panel and Gi's Scene-view overlay, but none of the 600 baked capsules. bond's own Influence playground did the same. Their data was fine (finite `LocalTransform`, `EntitiesGraphicsChunkInfo` present), and a batch run on the RTX 3060 (no `-nographics`) drew all of them. Never judge entity rendering from an Xvfb capture. Render `Camera.main` into a `RenderTexture` in a graphics batch PlayMode test and count pixels of the colours you expect (studio `TheCameraSeesTheLeaderAndTheCrowd`, which also saves the frame as a PNG).
+- A windowed Editor launched without `-logFile` writes `~/.config/unity3d/Editor.log`, but that log stopped after the startup lines for minutes while the Editor compiled and ran. Watch the screen (`import -window root`), not that log, or pass `-logFile`.
+- With no window manager, `xdotool key ctrl+q` reached nothing, because no window had keyboard focus. Clicking **File > Exit** with `xdotool mousemove ... click 1` quit cleanly in 10 to 20 s. Never SIGTERM a windowed Editor.
+- `xdotool search --onlyvisible --name 'Studio Window'` found nothing for 180 s while the Editor still compiled, then the window appeared. Wait for the window you need, not only for the main window.
+- `xdotool windowmove <id> 0 0 windowsize <id> 1920 1080` on the main window, then double-clicking a dock tab (Game), gives a full-screen Game view for a capture.
