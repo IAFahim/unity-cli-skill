@@ -76,3 +76,14 @@ After repacking:
 1. Restart the Editor.
 2. Before measuring anything, prove that the new build is loaded. Use reflection on a member that only exists in the new build, for example `typeof(T).GetField("NewField") != null`, through `script eval`.
 3. If two runs of a changed solver match exactly, suspect a stale DLL before you believe the result.
+
+## A test run right after a manifest change can return no results (2026-12-04)
+
+Adding a package to `testables` in `Packages/manifest.json` and then starting `test run` at once can give no `TestResults.xml` at all, with no error. The run starts while the Package Manager is still resolving, and the new assembly does not exist yet.
+
+Do this instead:
+1. Run `UnityEditor.PackageManager.Client.Resolve(); UnityEditor.AssetDatabase.Refresh();` through `script eval`.
+2. Wait about a minute.
+3. Then run the tests.
+
+Restore the manifest afterwards from a byte copy, not by rewriting it with a JSON library, so its formatting is unchanged.
