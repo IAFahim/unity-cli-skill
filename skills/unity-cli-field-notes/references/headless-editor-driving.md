@@ -67,3 +67,12 @@ How to rehearse what a person clicks, without a window, and the traps found doin
 - `dotnet publish` of a project whose `ProjectReference`s are reached through a symlinked path (`~/GitHub/sa-motion -> ~/GitHub/sa/sa-motion`, or a symlinked scratch folder) fails with `CS0234` for the referenced namespaces although every reference built; pass `realpath`. A `global.json` asking for 10.0.403 when `~/.dotnet` has 10.0.401: mise keeps one at `~/.local/share/mise/installs/dotnet/10.0.403` (set `DOTNET_ROOT` and `PATH` to it).
 - Rehearse a person's clicks headless: `ExecuteMenuItem` runs real menu items in batchmode, an `EditorWindow` from `GetWindow` runs `OnGUI`, `DisplayDialog` returns at once, Hierarchy right-click entries are `GenericMenu` (not menu items), `TimelineEditor.inspectedDirector` stays null; in Play mode a batchmode `Animator` on `CullUpdateTransforms` never moves bones (nothing is visible), so set `AlwaysAnimate` before judging. Traps found that way (Humanoid clip Y root motion floats a landing, `CopySerialized` copies `m_Name`, Timeline `DeleteClip` leaves stale holds, a file-copy restore does not reload loaded assets, `Assert.IsNotNull` passes on missing objects): `references/headless-editor-driving.md`.
 - Decompile a Unity 7 engine module to read how Unity did something: `dotnet tool install -g ilspycmd`, then `ilspycmd -p -o <out> -r <Editor>/Data/Managed/UnityEngine <Editor>/Data/Managed/UnityEngine/<Module>.dll`. Package sources (com.unity.timeline, entities, physics) are plain C# in `Library/PackageCache`. On 7000.0.0a16 `UnityEngine.TimelineFoundationModule` is the editor's timeline edit model (cut lists with transitions, integer `DiscreteTime`), with no runtime hot path. com.unity.timeline's runtime finds live clips with an `IntervalTree` per evaluation.
+
+## Rebuilt plugin DLLs are not picked up by a running Editor (2026-12-03)
+
+If you overwrite a precompiled plugin DLL under `Packages/` while the batch Editor is running, a refresh or recompile can leave the old assembly loaded. A whole measurement run then gives the same numbers as before, to the last digit, and nothing reports an error.
+
+After repacking:
+1. Restart the Editor.
+2. Before measuring anything, prove that the new build is loaded. Use reflection on a member that only exists in the new build, for example `typeof(T).GetField("NewField") != null`, through `script eval`.
+3. If two runs of a changed solver match exactly, suspect a stale DLL before you believe the result.
