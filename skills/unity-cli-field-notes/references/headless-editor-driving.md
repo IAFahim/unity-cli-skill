@@ -87,3 +87,11 @@ Do this instead:
 3. Then run the tests.
 
 Restore the manifest afterwards from a byte copy, not by rewriting it with a JSON library, so its formatting is unchanged.
+
+## Removing a package from a running Editor can hang it (2026-12-04, 7000.0.0a21)
+
+A script rewrote `Packages/manifest.json` while a batch Editor was running, and the rewrite dropped a `file:` package that contains a test asmdef. After that:
+- The import worker crashed and restarted in a loop. The log repeated `Aborting batchmode due to fatal error: [WorkerRecoverable] Compilation Pipeline: asmdef '<package>/Tests/Editor/<name>.asmdef' required for domain reload has been deleted` (68 times in 13 minutes).
+- The main Editor stopped answering `script eval`, even with a 180 s timeout.
+
+Fix: restore the package in the manifest, then restart the Editor (stop it by force if it doesn't quit). Prevention: before running a script that rewrites the manifest, check whether it restores a saved base manifest. If it does, add your package to that base file too.
