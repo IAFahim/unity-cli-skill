@@ -60,4 +60,6 @@ tools show the unfused view.
 - New library or project: write its job sentence and layer table in its `AGENTS.md` before code (rule 18), with the five tests per layer.
 - New agent brief: give the layer it owns, its input and output types, its alone-test and its preview; forbid touching other layers' files.
 - Testing order: each layer alone, then adjacent pairs against the reference form, then the whole stack across hosts and worker counts.
+- Prove the .NET host and the Unity host agree, not only that each is green: compile the Unity package's generated tables into the .NET test project (`<Compile Include="../../packages/<pkg>/Runtime/Generated/*.g.cs" Link="..." />`), play the same scripted run the player smoke uses, and assert the exact line the Editor prints (state digest, hash, fire count). Check that a one-point change in the script fails it. Verified 2026-12-06: the .NET run printed the Editor's line bit for bit.
+- When the frame loop that glues libraries exists twice (a .NET session and a Unity driver), diff the two before trusting either: the .NET copy kept every frame's input history forever, while the Unity copy dropped what a rewind can no longer reach.
 - The owner previews by reading dumps layer by layer; if a layer has no readable dump, it is not finished.
