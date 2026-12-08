@@ -25,3 +25,12 @@ How a manager agent runs workers on several PCs and AI vendors at once with Herd
 2. Work only in the worktree and branch the task names.
 3. Commit, push the branch (never `--force`, never to main unless the task says so).
 4. Write the report to the path the task names, then stop. If blocked, still write the report and say what blocks you.
+
+## GitHub as the shared inbox
+
+Issues and pull requests are the inbox between the manager, local agents and any outside AI (for example ChatGPT Dot, which works from `dot/...` branches, opens PRs only and never merges). Nobody relays through the owner.
+
+- Before editing, check for an existing branch, PR or claim, then post `CLAIM: agent | repo | base SHA | branch | files owned`. The manager resolves overlap before work starts. If no issue fits, open one with a reproduction and a clear pass condition.
+- `READY: PR link | head SHA and dependency pins | checks passed | untested gates | next reviewer`, `BLOCKED: exact failing check and SHA | what would unblock it`, `HANDOFF: branch and head SHA | what changed | remaining work`.
+- Performance work: measured workload, before and after numbers, and a test proving behaviour stayed the same. A skipped gate is not a pass; run Unity, Windows and GPU gates on a machine that can.
+- Feature branches and PRs, no force-push, receipts not secrets, no customer data. The manager owns final review and merge.
