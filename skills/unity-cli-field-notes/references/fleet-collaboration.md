@@ -18,6 +18,7 @@ How a manager agent runs workers on several PCs and AI vendors at once with Herd
 - Antigravity (`agy`): a bare argument is not a prompt; use `-i '<prompt>'`. Orchestrator models reject `--effort`; in interactive mode a rejected flag silently starts the default model instead, so read the model in the status bar and stop the tab if it is wrong. A new folder asks "Do you trust the contents of this project"; answer enter. `agy usage` prints the 5-hour and weekly quota left per model family.
 - Codex: the latest `~/.codex/sessions/**/rollout-*.jsonl` carries `rate_limits` (used percent per window). Its content filter can refuse reviews worded around memory lifetime; give those to another vendor.
 - Windows tabs open a bash shell; `.cmd` launchers need their extension there (`claude-pro.cmd`).
+- `hc exec --on <windows machine>` does not split a command string at `;`: `'git -C <repo> fetch origin -q; git -C <repo> worktree add ...'` reached `git fetch` as one argument list, and git printed its usage and did nothing. Send one command per `hc exec` (verified 2026-12-08, win-admin).
 
 ## Worker
 
