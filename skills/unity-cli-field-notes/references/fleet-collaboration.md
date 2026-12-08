@@ -10,6 +10,7 @@ How a manager agent runs workers on several PCs and AI vendors at once with Herd
 - Rename tabs as headroom changes: `herdr-app do tab.rename --id <tab> --name <account>-<5h>-<week>-<task>`. Herdr already shows the vendor icon and the agent's live status message beside the tab.
 - Watch, do not poll by eye: a loop that reports `report` (the report file exists), `exited`, `blocked` and limit messages. Silence means the agents are still working.
 - After a report: check the commit is pushed and the counts are real, then start the review on a different vendor.
+- Close each finished agent's tab (`herdr-app do tab.close --id <tab> --confirmed true`): an idle agent still holds memory and CPU. Keep it only while you still have a follow-up for it, and never close tabs another manager or the owner started.
 
 ## Launch traps already hit
 
