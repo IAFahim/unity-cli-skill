@@ -29,10 +29,12 @@ How a manager agent runs workers on several PCs and AI vendors at once with Herd
 
 ## GitHub as the shared inbox
 
-Issues and pull requests are the inbox between the manager, local agents and any outside AI (for example ChatGPT Dot, which works from `dot/...` branches, opens PRs only and never merges). Nobody relays through the owner.
+Issues and pull requests are the inbox between the manager, local agents and any outside AI (for example ChatGPT Dot, which works from `dot/...` branches; since 2026-12-08 the owner lets Dot merge when CI is green and its own adversarial review finds no P1 or P2). Nobody relays through the owner.
 
 - Before editing, check for an existing branch, PR or claim, then post `CLAIM: agent | repo | base SHA | branch | files owned`. The manager resolves overlap before work starts. If no issue fits, open one with a reproduction and a clear pass condition.
 - `READY: PR link | head SHA and dependency pins | checks passed | untested gates | next reviewer`, `BLOCKED: exact failing check and SHA | what would unblock it`, `HANDOFF: branch and head SHA | what changed | remaining work`.
 - Performance work: measured workload, before and after numbers, and a test proving behaviour stayed the same. A skipped gate is not a pass; run Unity, Windows and GPU gates on a machine that can.
 - Feature branches and PRs, no force-push, receipts not secrets, no customer data. The manager owns final review and merge.
 - Budget trap (verified 2026-12-08): three Opus max-effort sessions on one Claude account (the manager and two workers) used 71% of its 5-hour window in 35 minutes. Put at most one long Opus worker on the manager's account, and hand the manager role to a fresh session early: a manager with a ~130k-token context spends 1-2% of the window per event.
+- Keeping an outside chat AI moving (verified 2026-12-08): a cheap Claude session nudges it on a timer from a guide file (read the chat, decide from a fixed table, one short message, one log line), and calls the advisor model only for a new plan or a local blocker. On the ChatGPT Dot page `get_page_text` returns only the empty-chat placeholder: read `document.body.innerText`, and start every nudge with a fixed tag such as `[check-in]` so the read can find the last nudge.
+- Parallel Unity checks: give each repo its own self-hosted runner per machine (copy an existing runner folder without `_work`, `_diag`, `.runner`, `.credentials*`, then `config --unattended --labels unity` or `unity-win`). Each runner checks out into its own `_work`, so parallel jobs never mix commits; mixed commits came only from a shared rsync gate folder.
