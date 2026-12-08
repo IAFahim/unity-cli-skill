@@ -110,7 +110,7 @@ Windows, CI and runner notes: `references/windows-and-ci.md`. How releases publi
 
 - A/B on a shared, loaded machine: `perf stat -e instructions:u -x, <cmd>` at two loop counts, subtracted and divided, gives instructions per iteration that stayed within 1 % across rounds while wall time swung 25 % at load 5-10 of 12 (tl kind system, 200k entities). Decide by instructions first, then confirm the time on a quiet machine.
 - Read `Packages/manifest.json` and asmdef references before guessing a type's assembly. If a guessed API fails to compile once, open the source or compile a probe; don't guess twice.
-- More (Unity CLI Polkit prompts, vendored repos, StateSmith quirks, `unity-cli exec`, Native AOT `NU1903`): `references/small-tools.md`.
+- More (Unity CLI Polkit prompts, vendored repos, generated MSBuild project files, StateSmith quirks, `unity-cli exec`, Native AOT `NU1903`): `references/small-tools.md`.
 
 ## 7. Live Editor (official CLI), condensed
 
