@@ -33,6 +33,7 @@ Allowed float set: `+ - * /`, compare, select, int-to-float, and one pinned floa
 | wider intermediates | Mono 6.13 keeps them: 5.9 % of 1M stat-fold sets off by 1-2 ulp [FACT, 0115] | `(float)(a op b)` on every op (IL `conv.r4`); free on CoreCLR and Burst; a test can assert `conv.r4` in the IL of the primitives |
 | `FloatMode.Fast` | reassociates, contracts (FMA) | never; `Strict` and `Default` gave identical bits to .NET over 1M sets (0115) |
 | estimates (`rcp`, `rsqrt`, names ending `Estimate`/`Native`) | per-CPU | forbidden |
+| routes picked by a CPU flag (`if (AvxVnni.IsSupported)`) | Zen 4 (Ryzen 5 8500G) has AVX-512 VNNI but not VEX AVX-VNNI, while Intel Xeon CI runners have both, so the flagged route runs on Intel only; in needle-cs it summed attention values in int8 and Whistle's encoder differed from layer 0 on (#85, PR #146) [FACT] | a flag may change speed, never bits: test each route bit for bit against the fallback; on a box without the flag, emulate `vpdpbusd` exactly (even and odd bytes widened to int16, `vpmaddwd` each, add) to run the route |
 | transcendentals (`Exp`, `Log`, `Sin`, `Pow`) | platform libraries differ | forbidden; tables or polynomials the repo owns, pre-folded at bake |
 | shift counts | C# masks the count to the type width: `x >> 64` is `x >> 0` | never shift by an unbounded value; a 64-bit channel mask is valid for at most 64 channels, then `switch` |
 | integer divide | traps on 0 and `MinValue / -1` | not an operator in generated rule code |
