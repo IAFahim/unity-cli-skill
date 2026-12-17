@@ -121,6 +121,8 @@ Verified on Unity 7000.0.0a16, Ryzen 5 8500G (6C/12T, DDR5), 11 job workers. Thi
 ## Burst vector traps (Unity 7000.0.0a22, verified)
 
 Vector `a != b` (`Vector128/256<T>.op_Inequality`) is the same trap: Burst compiles it to false for every element type even when lanes differ, so `seen != Vector256<int>.Zero` reads a nonzero vector as zero; write `!Vector256.EqualsAll(a, b)` (a 50-op Burst-versus-JIT truth table over edge values found no other silent difference; `==`, `EqualsAll/Any`, compare masks, `Narrow`, `Widen`, 64-bit `ShiftRightArithmetic`, `ConditionalSelect` agree), and `Vector256.Truncate(Vector256<float>)` stops Burst with `BC0102 ... Vector256._lower` (`ConvertToInt32Native` already truncates). Guard a precompiled dll in .NET tests by scanning its `MemberReference`s for `op_Inequality`/`op_OnesComplement` on `Vector*`1` types (IAFahim/grid-influence#162, `tests/Gi.Tests/BurstTrapTests.cs`, `GiBurstVectorOpTests.cs`).
+- Bitwise `~vec` (`op_OnesComplement`) on `Vector128<T>`/`Vector256<T>` triggers Burst compile error `BC0535` (verified Unity 7000.0.0a22, Burst 2.0.0): replace `~vec` with `vec ^ Vector256<T>.AllBitsSet` (or `Vector128<T>.AllBitsSet`).
+- On .NET 10 ARM64 NEON, `Vector128<byte>.ExtractMostSignificantBits()` emits a 7-instruction shift/`addv` chain per vector; replace hot zero-hit checks with `AdvSimd.Arm64.MaxAcross(eq).ToScalar() != 0` (`umaxv`) and 16-bit/byte mask extractions with `AdvSimd.ExtractNarrowingLower/Upper` + weighted `AdvSimd.Arm64.AddPairwise` (`xtn`/`addp`, verified via `llvm-objdump` on Cortex-A73 `arm64-v8a`).
 
 ## Burst and libSystem.Native: the fix that shipped (Unity 7000.0.0a22 Linux, verified)
 
