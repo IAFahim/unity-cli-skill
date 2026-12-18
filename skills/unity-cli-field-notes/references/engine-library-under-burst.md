@@ -1,0 +1,49 @@
+# One engine library, two hosts: plain .NET and Unity's Burst
+
+How to make a whole engine-free library (threads, allocator, SIMD) run under Burst without a second copy of its logic. Verified with a physics engine on Unity 7000.0.0a22, Burst 2.0.0, Linux CoreCLR and IL2CPP x64 players, 2026-12-18.
+
+## The rule
+
+**Inside Unity use Unity's own stack: the job system, its allocator, Burst. Outside Unity use your own. The logic is the same source for both.** When Unity has no equivalent, write it yourself. Read how Unity does it by decompiling (`headless-editor-driving.md`), and do not copy its code into a public repo.
+
+- Put everything that differs in one `Host/` folder: here two files, memory and worker threads. Each side has its own copy of that folder with the same type and method names. A test fails if any file outside `Host/` names Unity, or if the two `Host/` folders hold different file names.
+- Unity side: `UnsafeUtility.MallocTracked`/`FreeTracked` with `Allocator.Persistent`, a Burst `IJobParallelFor` for threads, `SharedStatic<T>` for the few statics.
+- Keep the step callable three ways: from the main thread borrowing job threads, wholly as scheduled jobs, and alone inside a job.
+
+## Threads: no barriers inside a job
+
+- `IJobParallelFor` hands out indices by work stealing, so one thread can run several indices one after another (read in the decompiled loop). Workers that wait for each other at a barrier can then hang for ever.
+- What works: the leader publishes a phase by clearing a 64-bit mask of worker ids. Any thread claims an id with one compare-exchange and runs that id's range. The leader runs every id nobody claimed, then waits only for the claimed ones. It finishes whether 1 thread shows up or 64, with the same bits.
+- Ordering on ARM64, read in the disassembly: Burst compiles `Volatile.Read` to `ldar`, `Volatile.Write` to `stlr`, `Interlocked.CompareExchange` to `ldaxr`/`stlxr`. Hand-off code written for .NET keeps its meaning.
+- More workers can be slower: a step over 1,000 bodies took 0.31 ms on 4 workers and 0.44 ms on 12. Choose the count from the amount of work.
+
+## What Burst rejects or gets wrong here
+
+- `Avx512F.*` is BC1306 even behind `Avx512F.IsSupported`. Put that body behind `#if !UNITY_5_3_OR_NEWER`.
+- A method that takes or returns `Vector128` and uses `AdvSimd` breaks x64 builds with "Error while verifying module", even when the call is guarded by `AdvSimd.IsSupported`. Same fix.
+- `~v` on a vector compiles to all ones with no error (`ecs-and-tl-facts.md`). Make it a test: read the built dll with `System.Reflection.Metadata` and fail on any call to `op_OnesComplement`, `OnesComplement`, or vector `op_Inequality`. It found 5 uses a text search had missed.
+- Use `[BurstCompile(FloatPrecision.High, FloatMode.Strict)]` for bit-equal results with .NET: 0 fused multiply-adds and 0 reciprocal estimates on both AVX2 and ARMv8, and tiny (denormal) numbers survive in jobs.
+
+## Every Burst error in seconds, without opening Unity
+
+Compile the library into a plain net10 dll with a static `[BurstCompile]` class whose `[BurstCompile]` methods call the entry points. Reference `UnityEngine.BurstModule`, `ManagedKernelModule`, `ScriptingModule` and `CoreModule` from `Editor/Data/Managed/UnityEngine`, then:
+
+```bash
+E=<editor>/Editor/Data
+$E/DotNetSdk/dotnet $E/Tools/Burst/Client/bcl/bcl.dll --platform=Linux --target=AVX2 \
+  --root-assembly=$P/Probe.dll --assembly-folder=$P --assembly-folder=$E/Managed/UnityEngine \
+  --assembly-folder=$(ls -d $E/DotNetSdk/packs/Microsoft.NETCore.App.Ref/*/ref/net10.0 | tail -1) \
+  --target-framework=CoreClr --float-mode=Strict --float-precision=High --no-cache --keep-intermediate-files --output=$P/out/lib
+```
+
+- ARM64 without a phone: `--platform=Android --target=ARMV8A_AARCH64 --nolink`. Read the `.o` files with the NDK's `llvm-objdump -d`. This proves it compiles, not that it gives the right bits: run it on a real ARM64 device before you trust it.
+- It stops at the first error, so fix and rerun. A run takes about 3 seconds.
+
+## Proof that it really ran under Burst
+
+- A `[BurstDiscard]` method that counts, called from the job next to the real work. Assert the count is 0.
+- Then run the same tests once with the Editor flag `--burst-disable-compilation`. Exactly the tests with a counter must fail. If they pass, the counter proves nothing.
+
+## What it buys
+
+A settled pile, median ms per step, one thread: IL2CPP went from 19.55 to 6.59 ms for 10,000 bodies and from 1.93 to 0.64 ms for 1,000. On CoreCLR, Burst and the plain C# SIMD code are within about 7 % of each other. So Burst matters most for IL2CPP players.
