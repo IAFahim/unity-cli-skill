@@ -37,6 +37,7 @@ $E/DotNetSdk/dotnet $E/Tools/Burst/Client/bcl/bcl.dll --platform=Linux --target=
 ```
 
 - ARM64 without a phone: `--platform=Android --target=ARMV8A_AARCH64 --nolink`. Read the `.o` files with the NDK's `llvm-objdump -d`. This proves it compiles, not that it gives the right bits: run it on a real ARM64 device before you trust it.
+- Check the built player the same way: `unzip` the APK, run `llvm-objdump -d --no-show-raw-insn` on `lib/arm64-v8a/lib_burst_generated.so`, and group by function. The labels hold the managed type names, so you can tell your code from Unity's. In one app all 29 `fmla`/`fmls` sat in the `pow` that only Unity Physics calls; the 308 functions of the library had none, and called nothing outside themselves but `memset`, `memmove` and `memcpy`.
 - It stops at the first error, so fix and rerun. A run takes about 3 seconds.
 
 ## Proof that it really ran under Burst
