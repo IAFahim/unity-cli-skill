@@ -52,7 +52,7 @@ ls <project>/Temp/UnityLockfile 2>/dev/null                 # exists = that proj
 
 ## 2. Batch mode: compile, test, build, run code
 
-`scripts/unity-batch.sh <project> <op>...` wraps this and prints one line per op: `exit errorCS passed/failed`.
+`scripts/unity-batch.sh <project> <op>...` prints one line per operation and uses a fresh output directory. Fake-Editor probes verified that exit 0 can come with a startup-only log, Burst errors, project warnings, missing NUnit XML or only skipped tests. Require a completed compile log and, for tests, a valid NUnit report whose cases match the counts and include a pass.
 
 ```bash
 U=<newest ~/Unity/Hub/Editor/*/Editor/Unity>

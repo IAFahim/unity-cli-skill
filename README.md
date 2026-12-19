@@ -10,7 +10,7 @@ Agent skills for working on Unity projects from a terminal, packaged as one Clau
 `unity-cli-field-notes`:
 
 - `SKILL.md` — the rules.
-- `scripts/unity-batch.sh <project> compile|EditMode|PlayMode|method:Ns.Class.Method...` — runs headless Unity and prints `exit errorCS passed failed` per step. Refuses a project another Editor has open (Linux `pgrep`, Windows Git Bash through PowerShell).
+- `scripts/unity-batch.sh <project> compile|EditMode|PlayMode|method:Ns.Class.Method...` runs headless Unity and prints the exit status, compiler diagnostics, test counts and log path per operation. It needs Bash and Python 3.6 or newer, with `pgrep` on Linux and macOS or Git Bash and PowerShell on Windows to check for an open Editor. It saves logs and NUnit results in a new run directory under `OUT` (default `/tmp/unity-batch`).
 - `scripts/wait-ready.sh` — waits for a live Editor to be ready after a recompile; exits 2 on a compile failure.
 - `scripts/ask.sh "<question>" body.md` — a stuck agent files a `question` issue; stronger models answer and fold the answer back in.
 - `references/corrections.md` — where Unity's official `unity-cli` skill was stale, with evidence.
