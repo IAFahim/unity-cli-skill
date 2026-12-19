@@ -30,6 +30,9 @@ if "-runTests" in args:
         sys.exit(0)
     root = '<test-run result="Skipped:Ignored" total="2" passed="1" failed="0" skipped="1" inconclusive="0">'
     cases = '<test-case result="Passed" /><test-case result="Skipped" />'
+    if scenario == "inconclusive":
+        root = root.replace('skipped="1"', 'skipped="0"').replace('inconclusive="0"', 'inconclusive="1"')
+        cases = cases.replace('result="Skipped"', 'result="Inconclusive" fullname="Example.GpuMirror"')
     if scenario == "skip":
         root = root.replace('passed="1"', 'passed="0"').replace('skipped="1"', 'skipped="2"')
         cases = cases.replace("Passed", "Skipped")
@@ -97,6 +100,11 @@ class BatchTests(unittest.TestCase):
         reports = self.root / "report folder"
         self.assertEqual(len(list(reports.glob("run.*"))), 7)
         self.assertEqual(len(list(reports.glob("run.*/*.xml"))), 5)
+
+    def test_inconclusive_case_overrides_skipped_run_label_even_on_exit_zero(self):
+        result = self.batch("inconclusive", "EditMode")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Inconclusive Example.GpuMirror", result.stdout)
 
     def test_completed_compile_method_and_mixed_nunit_pass(self):
         result = self.batch("pass", "compile", "method:Example.Probe.Run", "EditMode", "PlayMode", "EditMode")

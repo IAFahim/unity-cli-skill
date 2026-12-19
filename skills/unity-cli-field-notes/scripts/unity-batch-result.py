@@ -17,7 +17,11 @@ def read_tests(path):
     expected = {key.capitalize(): value for key, value in counts.items() if key != "total" and value}
     if dict(outcomes) != expected or sum(expected.values()) != counts["total"]:
         raise ValueError("NUnit test cases and summary disagree")
-    return counts, result.get("result")
+    unresolved = [
+        f"{case.get('result')} {case.get('fullname') or case.get('name') or '(unnamed)'}"
+        for case in result.iter("test-case") if case.get("result") in {"Failed", "Inconclusive"}
+    ]
+    return counts, result.get("result"), unresolved
 
 
 def validate(op, exit_code, log_path, results_path):
@@ -56,11 +60,13 @@ def validate(op, exit_code, log_path, results_path):
 
     if op in {"EditMode", "PlayMode"}:
         try:
-            counts, outcome = read_tests(results_path)
+            counts, outcome, unresolved = read_tests(results_path)
             fields.extend(f'{key}="{value}"' for key, value in counts.items())
             if counts["passed"] < 1:
                 problems.append("no tests passed")
-            if counts["failed"] or outcome not in {"Passed", "Skipped", "Skipped:Ignored", "Inconclusive"}:
+            if unresolved:
+                problems.extend(unresolved[:10])
+            if outcome not in {"Passed", "Skipped", "Skipped:Ignored"}:
                 problems.append(f"NUnit reported {outcome}")
         except (ElementTree.ParseError, OSError, KeyError, ValueError) as error:
             problems.append(f"missing or invalid NUnit results ({error})")

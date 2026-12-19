@@ -38,3 +38,17 @@
 ## GitHub-hosted runners
 
 - A red hosted job can be the runner's CPU, not your change. x64 jobs land on a different CPU per run (needle-cs saw EPYC 7763, 9V74 and 9V45 and Xeon 8370C, 8573C and 6975P-C), and one Whistle beam-search case failed only on Intel hosts with AVX-VNNI, with the same text on master (needle-cs#85). Before you blame a merge, read the job's `model name` line and tabulate the same test by CPU over recent runs. `gh run view --job <id> --log-failed` refuses while other jobs of the run are still going ("logs will be available when it is complete"); `gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<id>/logs` returns a finished job's log at once (strip the colour codes with `sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g'`).
+
+
+## Inconclusive cases can hide behind a skipped run label
+
+On Unity 7000.0.0a22, the [Studio Linux run](https://github.com/IAFahim/studio/actions/runs/50538322637)
+reported zero failed tests in both modes. Both NUnit roots said `Skipped:Ignored`. Five EditMode
+cases and one PlayMode case returned `Inconclusive` because the null graphics device lacked
+compute shaders. The Editor exited with code 2 in each mode. See the [case names and reasons](https://github.com/IAFahim/studio/actions/runs/50541296935).
+
+Check the Editor exit code and each case result. In this version, `RunStateCallbacks.TestFinished`
+treats an inconclusive leaf as a failed run. When a test intentionally requires graphics, explicitly
+skip it on the null graphics device and require it to pass on a graphics runner. Keep every
+other error visible. [Gi’s device check](https://github.com/IAFahim/grid-influence/pull/207)
+keeps the compute shader check active on real devices.
