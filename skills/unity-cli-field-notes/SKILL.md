@@ -74,7 +74,7 @@ Windows, CI and runner notes: `references/windows-and-ci.md`. How releases publi
 
 ## 3. One scratch project, reused, cleaned
 
-- Make **one** test project per Unity version, and reuse it. Point it at the package you are changing with `"com.x": "file:/abs/path/to/checkout/com.x"` plus `"testables": ["com.x"]` in `Packages/manifest.json`. **Never copy the package** into the project: copies drift and you test old code.
+- Make **one** test project per Unity version, and reuse it. Point it at the package you are changing with `"com.x": "file:/abs/path/to/checkout/com.x"` plus `"testables": ["com.x"]` in `Packages/manifest.json`. **Never copy the package** into the project: copies drift and you test old code. `Client.AddAndRemove` alphabetized `dependencies` in a local UPM project. Give a demo catalog an explicit order and verify the built scene paths before reusing numeric scene IDs.
 - Switch branches by repointing the `file:` path; the warm `Library/` makes the next run fast.
 - Scratch helper scripts go in the scratch project's `Assets/`, never in the package. Delete them when done.
 - **Test the package the way a user installs it**: a fresh project whose only dependency is the package. If it compiles only because something sits in your scratch `Assets/`, the package is broken. Ship what it needs, for example a vendored assembly with an asmdef and a sync script that has a `--check` mode.
