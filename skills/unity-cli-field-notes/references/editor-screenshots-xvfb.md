@@ -46,3 +46,8 @@ Verified on Linux (Arch, Hyprland desktop left untouched), Unity 7000.0.0a21, En
 - With no window manager, `xdotool key ctrl+q` reached nothing, because no window had keyboard focus. Clicking **File > Exit** with `xdotool mousemove ... click 1` quit cleanly in 10 to 20 s. Never SIGTERM a windowed Editor.
 - `xdotool search --onlyvisible --name 'Studio Window'` found nothing for 180 s while the Editor still compiled, then the window appeared. Wait for the window you need, not only for the main window.
 - `xdotool windowmove <id> 0 0 windowsize <id> 1920 1080` on the main window, then double-clicking a dock tab (Game), gives a full-screen Game view for a capture.
+
+## Check the renderer and the saved frame
+
+- A graphics-enabled Linux batch run logged `Forcing GfxDevice: Vulkan`, then `Vulkan detection: 0`, followed by `Renderer: llvmpipe` and `Creating OpenGL 4.5 graphics device`. All six selected graphics tests passed, including two that read changing skin matrices. Report the backend Unity actually selected. When a job requires Vulkan, check `SystemInfo.graphicsDeviceType == GraphicsDeviceType.Vulkan` and record the device name.
+- Open each saved frame. One crowd frame showed almost no dancers while the test counted 10,000 playing entities. The next frame showed the dense 100,000-dancer wave. A separate UI Toolkit frame had the panels and buttons in place with many letters missing. For automated checks, test the expected image region as well as the underlying ECS state.
