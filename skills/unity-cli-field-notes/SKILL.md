@@ -63,7 +63,7 @@ $U -batchmode -nographics -quit -projectPath /abs/p -logFile /abs/c.log         
 
 - Exit codes: 0 ok, 2 tests failed, 1 error (compile error, exception, license). Read them directly; **`| tail` eats the exit code.**
 - **Always absolute paths** for `-testResults` and `-logFile`. A relative `-testResults` is resolved against the project, writes elsewhere, and you read a stale XML.
-- Proof = `grep -c 'error CS' log` is 0, no own-code `warning` lines (rule 22) **and** the XML `<test-run total passed failed>` counts are what you expect. "exit 0" alone is not proof.
+- Verify zero `error CS` lines, no own-code warnings (rule 22), expected NUnit counts and the root `<test-run result>`. A failed `[OneTimeTearDown]` returned `result="Failed(Child)"`, `failed="0"` and exit 0 with every test case marked passed.
 - First import of a fresh project takes minutes; later runs take ~1 min. Run long ops in the background and do other work; don't poll in a loop.
 - In batch mode, `EditorSceneManager.NewScene` with `NewSceneMode.Additive` can throw “Cannot create a new scene additively with an untitled scene unsaved.” Check the active scene path and `isDirty`. Use `Single` for a clean untitled startup scene only, and preserve unsaved edits.
 - PlayMode tests run in the same batch Editor. Frames are ~1 ms there: **wait on wall-clock time** (`Time.realtimeSinceStartup`), never on a frame count, for subscene streaming or FixedStep ticks.
