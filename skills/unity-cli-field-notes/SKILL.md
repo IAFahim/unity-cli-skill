@@ -67,6 +67,7 @@ $U -batchmode -nographics -quit -projectPath /abs/p -logFile /abs/c.log         
 - First import of a fresh project takes minutes; later runs take ~1 min. Run long ops in the background and do other work; don't poll in a loop.
 - In batch mode, `EditorSceneManager.NewScene` with `NewSceneMode.Additive` can throw “Cannot create a new scene additively with an untitled scene unsaved.” Check the active scene path and `isDirty`. Use `Single` for a clean untitled startup scene only, and preserve unsaved edits.
 - PlayMode tests run in the same batch Editor. Frames are ~1 ms there: **wait on wall-clock time** (`Time.realtimeSinceStartup`), never on a frame count, for subscene streaming or FixedStep ticks.
+- On Linux, an Android IL2CPP build with `-job-worker-count 2` still ran 32 Bee workers. Export `BEE_BUILD_THREADS=2` before launching the Editor and check the nonzero `tid` values in `Library/Bee/backend*.traceevents` from that run. Both workers can be busy at once with `bcl.dll` and `ld.lld`, so budget RAM for both.
 - PlayMode input, `[UnityTest]` traps, `WaitForEndOfFrame` hangs, CoreCLR and IL2CPP players, Linux IL2CPP throttling, Android Gradle recovery, the `unity test` CLI form: `references/editor-and-batch-details.md`.
 
 Windows, CI and runner notes: `references/windows-and-ci.md`. How releases publish: `references/release.md`.
