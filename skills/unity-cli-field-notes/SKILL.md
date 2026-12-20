@@ -65,6 +65,7 @@ $U -batchmode -nographics -quit -projectPath /abs/p -logFile /abs/c.log         
 - **Always absolute paths** for `-testResults` and `-logFile`. A relative `-testResults` is resolved against the project, writes elsewhere, and you read a stale XML.
 - Proof = `grep -c 'error CS' log` is 0, no own-code `warning` lines (rule 22) **and** the XML `<test-run total passed failed>` counts are what you expect. "exit 0" alone is not proof.
 - First import of a fresh project takes minutes; later runs take ~1 min. Run long ops in the background and do other work; don't poll in a loop.
+- In batch mode, `EditorSceneManager.NewScene` with `NewSceneMode.Additive` can throw “Cannot create a new scene additively with an untitled scene unsaved.” Check the active scene path and `isDirty`. Use `Single` for a clean untitled startup scene only, and preserve unsaved edits.
 - PlayMode tests run in the same batch Editor. Frames are ~1 ms there: **wait on wall-clock time** (`Time.realtimeSinceStartup`), never on a frame count, for subscene streaming or FixedStep ticks.
 - PlayMode input, `[UnityTest]` traps, `WaitForEndOfFrame` hangs, CoreCLR and IL2CPP players, the `unity test` CLI form: `references/editor-and-batch-details.md`.
 
