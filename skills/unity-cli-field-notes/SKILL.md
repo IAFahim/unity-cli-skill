@@ -86,6 +86,7 @@ Windows, CI and runner notes: `references/windows-and-ci.md`. How releases publi
 
 ## 4. False greens (each one has fooled an agent)
 
+- A first Vulkan batch `Camera.Render()` into a `RenderTexture` showed only sky with 18 live ECS bodies. Rendering the same shot on 45 successive Editor updates in Play Mode showed the meshes. Inspect the saved pixels before accepting a capture.
 - A Unity 7 batch compile can log `MSBuild project cache:` and `AssetDatabase: script compilation time:` without `Tundra build success`. Verify successful batch exit, zero errors and the expected runtime and test DLLs under `Library/ScriptAssemblies` before rejecting that run.
 - **Stale domain**: one compile error anywhere keeps the old assemblies loaded, so old code runs and old test counts appear. Check `error CS` = 0 before trusting anything.
 - **Console is not the log**: `console get` can be empty while `Editor.log` (or your `-logFile`) has the errors. Read the log.
