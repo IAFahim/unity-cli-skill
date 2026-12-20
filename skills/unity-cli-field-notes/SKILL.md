@@ -67,7 +67,7 @@ $U -batchmode -nographics -quit -projectPath /abs/p -logFile /abs/c.log         
 - First import of a fresh project takes minutes; later runs take ~1 min. Run long ops in the background and do other work; don't poll in a loop.
 - In batch mode, `EditorSceneManager.NewScene` with `NewSceneMode.Additive` can throw “Cannot create a new scene additively with an untitled scene unsaved.” Check the active scene path and `isDirty`. Use `Single` for a clean untitled startup scene only, and preserve unsaved edits.
 - PlayMode tests run in the same batch Editor. Frames are ~1 ms there: **wait on wall-clock time** (`Time.realtimeSinceStartup`), never on a frame count, for subscene streaming or FixedStep ticks.
-- PlayMode input, `[UnityTest]` traps, `WaitForEndOfFrame` hangs, CoreCLR and IL2CPP players, the `unity test` CLI form: `references/editor-and-batch-details.md`.
+- PlayMode input, `[UnityTest]` traps, `WaitForEndOfFrame` hangs, CoreCLR and IL2CPP players, Android Gradle recovery, the `unity test` CLI form: `references/editor-and-batch-details.md`.
 
 Windows, CI and runner notes: `references/windows-and-ci.md`. How releases publish: `references/release.md`.
 
