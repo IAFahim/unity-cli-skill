@@ -20,6 +20,9 @@ How to rehearse what a person clicks, without a window, and the traps found doin
 
 ## Play mode and what you can judge in it
 
+- `script eval --file` needs a file that ends in `.cs`, and a top-level `using var x = ...;` fails with CS1002: use a plain variable and call `Dispose()`. Read the result each time, because a script that didn't compile looks like a step that changed nothing (7000.0.0b2, CLI 1.1.0).
+- `EditorSceneManager.CloseScene` isn't allowed in Play mode. The SubScene Inspector's **Close** button calls `EditorSceneManager.UnloadSceneAsync(subScene.EditingScene)`, which is.
+- `capture scene_view` can fail in Play mode with "No active Scene View to capture" (seen in a project whose Game view is maximized on Play).
 - Projects from the 7000.0.0a16 URP template have Enter Play Mode Options on with domain and scene reload off (`EditorSettings.asset` `m_EnterPlayModeOptions: 3`), so `EditorApplication.isPlaying = true` from an eval, or `yield return new EnterPlayMode()` in an EditMode `[UnityTest]`, keeps statics and locals; SubScenes still bake and the ECS world runs.
 - No renderer is visible in batchmode, so an `Animator` with the default culling of imported models (`CullUpdateTransforms`) advances its state but never moves bones. Set `cullingMode = AlwaysAnimate` on the object (Play-mode copy) before judging "it does not move".
 - Batchmode frames are about 1 ms: sampling a looping clip between evals aliases. For deterministic values evaluate a manual `PlayableGraph` (`AnimationPlayableOutput` + `AnimationClipPlayable`, `SetTime`, `graph.Evaluate(0)`) or a copied `PlayableDirector` (`DirectorUpdateMode.Manual`, `RebuildGraph`, `time`, `Evaluate`) on a copy in `EditorSceneManager.NewPreviewScene()`; the open scene stays clean.
