@@ -97,3 +97,4 @@ A script rewrote `Packages/manifest.json` while a batch Editor was running, and 
 - The main Editor stopped answering `script eval`, even with a 180 s timeout.
 
 Fix: restore the package in the manifest, then restart the Editor (stop it by force if it doesn't quit). Prevention: before running a script that rewrites the manifest, check whether it restores a saved base manifest. If it does, add your package to that base file too.
+- To prove a saved scene file holds what the open scene shows, copy the `.unity` file to the project's `Temp/`, open the copy with `EditorSceneManager.OpenPreviewScene("Temp/x.unity")`, compare sorted mesh names and `localToWorldMatrix` with the open scene, then `ClosePreviewScene` and delete the copy. Opening a copy left the open scene clean (`isDirty` false) and Unity made no `.meta` (verified 7000.0.0b2, Linux, 435 objects).
