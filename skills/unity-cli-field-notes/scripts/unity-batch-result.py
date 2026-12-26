@@ -44,7 +44,10 @@ def validate(op, exit_code, log_path, results_path):
                 errors["Burst"] += bool(burst.search(line))
                 errors["warning"] += bool(own_warning.search(line))
                 errors["failure"] += bool(failure.search(line))
-                completed |= "Exiting batchmode successfully now!" in line
+                completed |= (
+                    "Exiting batchmode successfully now!" in line
+                    or "Batchmode quit successfully invoked - shutting down!" in line
+                )
                 if op.startswith("method:"):
                     completed |= line.strip() == "Cleanup CoreCLR"
             if not logged:

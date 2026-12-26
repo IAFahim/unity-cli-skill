@@ -49,7 +49,7 @@ messages = {
     "warnings": "Assets/Component.cs(2): warning CS1001: source warning",
     "no-license": "Aborting batchmode due to failure: No valid Unity Editor license found",
 }
-completion = "Cleanup CoreCLR" if "-executeMethod" in args else "Exiting batchmode successfully now!"
+completion = os.environ.get("COMPLETION", "Cleanup CoreCLR" if "-executeMethod" in args else "Exiting batchmode successfully now!")
 log.write_text(messages.get(scenario, completion) + "\\n")
 if scenario in {"burst", "warnings", "no-license"}:
     with log.open("a") as editor_log:
@@ -113,6 +113,15 @@ class BatchTests(unittest.TestCase):
         reports = self.root / "report folder"
         self.assertEqual(len(list(reports.glob("run.*/*.log"))), 5)
         self.assertEqual(len(list(reports.glob("run.*/*.xml"))), 3)
+
+    def test_compile_accepts_unity7_beta_quit_line(self):
+        saved = self.env
+        self.env = dict(saved, COMPLETION="Batchmode quit successfully invoked - shutting down!")
+        try:
+            result = self.batch("pass", "compile")
+            self.assertEqual(result.returncode, 0, result.stdout)
+        finally:
+            self.env = saved
 
 
 if __name__ == "__main__":
