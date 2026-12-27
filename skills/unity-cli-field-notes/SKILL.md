@@ -66,6 +66,7 @@ $U -batchmode -nographics -quit -projectPath /abs/p -executeMethod Ns.Class.Meth
 $U -batchmode -nographics -quit -projectPath /abs/p -logFile /abs/c.log                                                  # compile only
 ```
 
+- A batch run that stops on compile errors can leave new folder and `.asmdef` `.meta` files with only `fileFormatVersion` and `guid`; the next clean run adds the importer settings and shows them as modified (GUIDs unchanged). Commit a package's new `.meta` files only after a run that compiled.
 - Exit codes: 0 ok, 2 tests failed, 1 error (compile error, exception, license). Read them directly; **`| tail` eats the exit code.**
 - **Always absolute paths** for `-testResults` and `-logFile`. A relative `-testResults` is resolved against the project, writes elsewhere, and you read a stale XML.
 - Verify zero `error CS` lines, no own-code warnings (rule 22), expected NUnit counts and the root `<test-run result>`. A failed `[OneTimeTearDown]` returned `result="Failed(Child)"`, `failed="0"` and exit 0 with every test case marked passed. If a SubScene test reports `CurrentThread::IsMainThread()`, enable `StackTraceLogType.Full` for asserts. For `Mesh::NotifyObjectUsers` on the preload thread, call `AssetDatabase.LoadAssetAtPath<Mesh>` after the final refresh on the main thread and keep the mesh alive through scene loading.
